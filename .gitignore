@@ -1,0 +1,42 @@
+# Környezeti változók és API kulcsok (a .env.example maradjon!)
+.env
+.env.local
+.env.*.local
+
+# Python virtuális környezet és fordítási fájlok
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Teszt és linter gyorsítótárak
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Projekt-specifikus letöltött adatok és adatbázisok
+# (újragenerálhatók az ingestion szkriptekkel, ne terheljék a repót)
+data/raw_rfcs/
+data/chroma_db/
+data/*.sqlite
+data/*.sqlite3
+*.db
+
+# Lokális modell- és embedding-gyorsítótárak (ha a projektmappába kerülnének)
+.cache/
+models/
+
+# Kiértékelési nyers naplók és ideiglenes kimenetek
+eval/outputs/
+*.log
+
+# VS Code és operációs rendszer fájlok
+.vscode/
+.DS_Store
+Thumbs.db
