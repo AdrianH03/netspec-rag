@@ -6,7 +6,7 @@ _ENCODING = tiktoken.get_encoding("cl100k_base")
 
 # Fejezetcím minta: pl. "1.  Introduction", "9.5.  Sending Hello packets", "Appendix A.  Formats"
 SECTION_HEADER_RE = re.compile(
-    r"^(?P<sec_id>(?:\d+(?:\.\d+)*|Appendix\s+[A-Z](?:\.\d+)*))\.?\s+(?P<sec_title>[A-Z][^\n]{2,95})$"
+    r"^\s{0,4}(?P<sec_id>(?:\d+(?:\.\d+)*|(?:Appendix\s+)?[A-Z](?:\.\d+)+|Appendix\s+[A-Z]|[A-Z](?=\.\s{2,})))\.?\s+(?P<sec_title>[A-Z][^\n]{2,95})$"
 )
 
 # Tartalomjegyzék sorok kiszűrése (pl. "1.1. Protocol Overview ........ 4")
