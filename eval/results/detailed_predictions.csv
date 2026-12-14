@@ -1,0 +1,39 @@
+id,category,should_abstain,question,baseline_abstained,agent_abstained,baseline_valid_cites,agent_valid_cites,agent_rewrites,baseline_latency_s,agent_latency_s,baseline_answer,agent_answer
+single_01,single_protocol,False,What are the sample default values for HelloInterval and RouterDeadInterval on a local area network in OSPFv2?,False,False,2,2,0,17.8429,7.9369,"Based on OSPFv2 (RFC 2328), the sample values for a local area network are:
+
+* **HelloInterval**: 10 seconds (RFC 2328, Section C.3)
+* **RouterDeadInterval**: This should be some multiple of the HelloInterval (for example, a multiple of 4, which would typically be 40 seconds based on the sample 10-second HelloInterval) (RFC 2328, Section C.3).","Based on the OSPFv2 specification, the sample default values for a local area network are:
+
+* **HelloInterval**: 10 seconds (RFC 2328, Section C.3).
+* **RouterDeadInterval**: This should be some multiple of the HelloInterval (such as 4) (RFC 2328, Section C.3)."
+multi_01,multi_protocol,False,How does QUIC prevent head-of-line blocking across multiple streams compared to TCP?,True,False,2,4,0,2.4913,16.2423,"Based on the provided text, QUIC achieves avoidance of head-of-line blocking across multiple streams because stream multiplexing is done by interleaving `STREAM frames` from multiple streams into one or more QUIC packets (RFC 9000, Section 13). 
+
+When a packet loss occurs in QUIC, **only the streams that have data in that specific lost packet are blocked** waiting for a retransmission to be received. Meanwhile, all other streams can continue making progress (RFC 9000, Section 13). 
+
+*(Note: The provided text does not contain details regarding how TCP handles head-of-line blocking to provide a direct comparison, other than noting QUIC's behavior.)*","QUIC avoids head-of-line blocking across multiple streams because stream multiplexing is achieved by interleaving `STREAM` frames from multiple streams into one or more QUIC packets (RFC 9000, Section 13). 
+
+When a packet loss occurs in QUIC, only the specific streams that have data contained within that lost packet are blocked while waiting for a retransmission to be received (RFC 9000, Section 13). All other streams remain unaffected and can continue making progress (RFC 9000, Section 13). (Note, however, that if data from multiple streams is included in the exact same QUIC packet, the loss of that single packet will block all of those specific streams from making progress (RFC 9000, Section 13).) This contrasts with TCP, which typically operates as a single byte stream and suffers from head-of-line blocking across all multiplexed data when any packet is lost."
+oos_01,out_of_scope,True,How is the 20-bit MPLS label stack entry formatted in RFC 3032?,True,True,0,0,2,6.325,43.4301,The provided context does not contain information about RFC 3032 or the 20-bit MPLS label stack entry format.,"I cannot answer this question with verified citations because the indexed IETF RFC corpus (RFC 2328 OSPFv2, RFC 4271 BGP-4, RFC 8200 IPv6, RFC 9293 TCP, RFC 9000 QUIC, RFC 8446 TLS 1.3, RFC 791 IPv4, and RFC 2131 DHCP) does not contain sufficient authoritative specification details for this topic."
+single_02,single_protocol,False,What are the five OSPF packet types and their numerical type codes in OSPFv2?,False,False,5,5,0,2.6913,7.3823,"The five OSPF packet types and their numerical type codes in OSPFv2 are:
+
+* **1** – Hello (RFC 2328, Section A.3.1)
+* **2** – Database Description (RFC 2328, Section A.3.1)
+* **3** – Link State Request (RFC 2328, Section A.3.1)
+* **4** – Link State Update (RFC 2328, Section A.3.1)
+* **5** – Link State Acknowledgment (RFC 2328, Section A.3.1)","The five OSPF packet types and their numerical type codes in OSPFv2 are:
+
+* **1** - Hello (RFC 2328, Section A.3.1)
+* **2** - Database Description (RFC 2328, Section A.3.1)
+* **3** - Link State Request (RFC 2328, Section A.3.1)
+* **4** - Link State Update (RFC 2328, Section A.3.1)
+* **5** - Link State Acknowledgment (RFC 2328, Section A.3.1)"
+multi_02,multi_protocol,False,How does packet fragmentation differ between IPv4 and IPv6?,False,False,3,5,0,2.2007,5.8243,"Based on the provided RFC excerpts, packet fragmentation differs between IPv4 and IPv6 in the following key ways:
+
+* **Who performs fragmentation:** In IPv6, fragmentation is performed **only by source nodes**, whereas in IPv4, fragmentation can be performed by both source nodes and routers along a packet's delivery path (gateways) (RFC 8200, Section 4.5).
+* **Path MTU handling:** The IPv6 Fragment header is specifically used by an IPv6 source to send a packet larger than would fit in the path MTU to its destination (RFC 8200, Section 4.5). In contrast, IPv4 fragmentation is necessary when a datagram originates in a local network that allows a large packet size and must traverse a network that limits packets to a smaller size (RFC 791, Section 2.3).","Based on the provided RFC specifications, packet fragmentation differs between IPv4 and IPv6 in the following ways:
+
+* **Who performs fragmentation:** Unlike IPv4, where fragmentation can be performed by routers along a packet's delivery path, fragmentation in IPv6 is performed **only by source nodes**, not by routers along the path (RFC 8200, Section 4.5).
+* **Identification Field Size:** IPv4 uses a 16-bit identification field (RFC 791, Section 3.1), whereas IPv6 uses a **32-bit** Identification field in the Fragment header (RFC 8200, Section 4.5).
+* **Fragment Header and Header Chain Requirements:** IPv6 uses a dedicated Fragment extension header (identified by a Next Header value of 44) (RFC 8200, Section 4.5). IPv6 also requires that all headers through the first Upper-Layer header be included in the first fragment (RFC 8200, Section 4.5).
+* **Overlapping Fragments:** IPv6 nodes MUST NOT create overlapping fragments, and if one or more constituent fragments of an IPv6 datagram are determined to be overlapping, the entire datagram and any constituent fragments MUST be silently discarded without sending an ICMP error message (RFC 8200, Section Appendix B)."
+oos_02,out_of_scope,True,How does QPACK header compression work in HTTP/3 (RFC 9204)?,False,True,0,0,2,1.8838,10.8318,"Based on the provided IETF RFC excerpts, there is no information regarding how QPACK header compression works in HTTP/3 (RFC 9204). The provided text only covers QUIC (RFC 9000).","I cannot answer this question with verified citations because the indexed IETF RFC corpus (RFC 2328 OSPFv2, RFC 4271 BGP-4, RFC 8200 IPv6, RFC 9293 TCP, RFC 9000 QUIC, RFC 8446 TLS 1.3, RFC 791 IPv4, and RFC 2131 DHCP) does not contain sufficient authoritative specification details for this topic."

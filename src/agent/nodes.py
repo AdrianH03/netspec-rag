@@ -15,6 +15,11 @@ CITATION_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+CITATION_REGEX = re.compile(
+    r"\(\s*RFC\s*(\d+)\s*,\s*Section\s*([A-Z0-9]+(?:\.[A-Z0-9]+)*)\s*\)",
+    re.IGNORECASE,
+)
+
 _VECTORSTORE_CACHE: Chroma | None = None
 
 class LLMProviderError(RuntimeError):
@@ -144,6 +149,29 @@ def retrieve_chunks_node(state: AgentState) -> dict[str, Any]:
 
     docs = vs.similarity_search(query, **search_kwargs)
 
+    # Hibrid újrarangsorolás: kulcsszó-egyezés előresorolása és RFC tartalomjegyzékek hátrasorolása
+    stopwords = {"the", "and", "for", "are", "what", "how", "with", "that", "from"}
+    query_terms = {
+        tok for tok in re.findall(r"[a-z0-9\-]+", query.lower())
+        if len(tok) > 2 and tok not in stopwords
+    }
+
+    def _hybrid_score(rank_idx: int, doc: Any) -> float:
+        dense_score = 1.0 / (rank_idx + 1)
+        text_lower = f"{doc.metadata.get('section_title', '')} {doc.page_content}".lower()
+        hits = sum(1 for term in query_terms if term in text_lower)
+        lexical_score = hits / max(len(query_terms), 1)
+        toc_penalty = -0.5 if doc.page_content.count(".....") >= 3 else 0.0
+        return dense_score + (0.6 * lexical_score) + toc_penalty
+
+    docs = [
+        doc for _, doc in sorted(
+            enumerate(docs),
+            key=lambda pair: _hybrid_score(pair[0], pair[1]),
+            reverse=True,
+        )
+    ]
+
     # Korábbi körök találatainak megőrzése deduplikálva, az új találatokat előre véve
     existing = state.get("retrieved_docs") or []
     seen_keys: set[tuple[str, str, int]] = set()
@@ -172,7 +200,8 @@ def retrieve_chunks_node(state: AgentState) -> dict[str, Any]:
 
 def grade_relevance_node(state: AgentState) -> dict[str, Any]:
     t0 = time.perf_counter()
-    docs = state.get("retrieved_docs") or []
+    max_docs = 15 if state.get("provider") == "gemini" else 12
+    docs = (state.get("retrieved_docs") or [])[:max_docs]
 
     if not docs:
         latencies, tokens = _update_telemetry(state, "grader", time.perf_counter() - t0)
@@ -188,14 +217,14 @@ def grade_relevance_node(state: AgentState) -> dict[str, Any]:
 
     context_preview = "\n\n---\n\n".join(
         f"Source {i+1} {d['metadata'].get('citation_tag')}:\n{d['content']}"
-        for i, d in enumerate(docs[:6])
+        for i, d in enumerate(docs[:15])
     )
 
     prompt = (
         "You are a strict IETF RFC technical reviewer. Determine whether the retrieved RFC excerpts "
-        "contain enough authoritative specification details to accurately answer the user's question.\n"
-        "If the question asks about a protocol, mechanism, or RFC not present in the excerpts, "
-        "mark is_sufficient as False.\n\n"
+        "contain authoritative normative specification text relevant to answering the user's question.\n"
+        "Mark is_sufficient as False ONLY if the asked protocol, mechanism, or RFC is absent from the excerpts "
+        "or if the excerpts contain only Table of Contents lines without specification details.\n\n"
         f"User question: {state['question']}\n\n"
         f"Retrieved RFC Excerpts:\n{context_preview}"
     )
@@ -251,7 +280,8 @@ def rewrite_query_node(state: AgentState) -> dict[str, Any]:
 def synthesize_answer_node(state: AgentState) -> dict[str, Any]:
     t0 = time.perf_counter()
     llm = get_llm(state["provider"], temperature=0.0)
-    docs = state.get("retrieved_docs") or []
+    max_docs = 15 if state.get("provider") == "gemini" else 12
+    docs = (state.get("retrieved_docs") or [])[:max_docs]
 
     allowed_tags = sorted({d["metadata"]["citation_tag"] for d in docs if "citation_tag" in d["metadata"]})
     context_block = "\n\n====================\n\n".join(
