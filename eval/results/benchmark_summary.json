@@ -1,0 +1,39 @@
+{
+  "provider": "gemini",
+  "linear_baseline": {
+    "total_queries": 6,
+    "ragas": {
+      "faithfulness": 0.9643,
+      "answer_relevancy": 0.9856,
+      "context_precision": 0.7083,
+      "context_recall": 0.75
+    },
+    "citation_precision": 1.0,
+    "grounded_answer_rate": 1.0,
+    "oos_abstention_rate": 1.0,
+    "mean_latency_s": 6.1825,
+    "p95_latency_s": 21.553,
+    "total_input_tokens": 20044,
+    "total_output_tokens": 628,
+    "estimated_cost_usd": 0.00169,
+    "avg_rewrites": 0.0
+  },
+  "netspec_agentic_rag": {
+    "total_queries": 6,
+    "ragas": {
+      "faithfulness": 0.9853,
+      "answer_relevancy": 0.9849,
+      "context_precision": 0.0,
+      "context_recall": 0.75
+    },
+    "citation_precision": 1.0,
+    "grounded_answer_rate": 1.0,
+    "oos_abstention_rate": 1.0,
+    "mean_latency_s": 13.2183,
+    "p95_latency_s": 26.2375,
+    "total_input_tokens": 34632,
+    "total_output_tokens": 1055,
+    "estimated_cost_usd": 0.00291,
+    "avg_rewrites": 0.6667
+  }
+}

@@ -1,0 +1,40 @@
+id,category,should_abstain,question,baseline_abstained,agent_abstained,baseline_valid_cites,agent_valid_cites,agent_rewrites,baseline_latency_s,agent_latency_s,baseline_answer,agent_answer
+single_01,single_protocol,False,What are the sample default values for HelloInterval and RouterDeadInterval on a local area network in OSPFv2?,False,False,2,2,0,9.2202,14.6536,"Based on OSPFv2 (RFC 2328), the sample values for a local area network are:
+
+* **HelloInterval**: 10 seconds (RFC 2328, Section C.3)
+* **RouterDeadInterval**: Typically configured as some multiple of the HelloInterval (for example, a multiple of 4, yielding 40 seconds) (RFC 2328, Section C.3).","On a local area network in OSPFv2, the sample default values are:
+* **HelloInterval**: 10 seconds (RFC 2328, Section C.3).
+* **RouterDeadInterval**: The specification notes that the RouterDeadInterval should be some multiple of the HelloInterval (for example, 4) (RFC 2328, Section C.3)."
+multi_01,multi_protocol,False,How does QUIC prevent head-of-line blocking across multiple streams compared to TCP?,False,False,1,3,0,3.1638,4.7831,"Based on the provided text, QUIC achieves avoidance of head-of-line blocking across multiple streams because stream multiplexing is done by interleaving `STREAM frames` from multiple streams into one or more QUIC packets. When a packet loss occurs, **only the streams with data contained in that specific lost packet are blocked** waiting for a retransmission to be received, while all other streams can continue making progress (RFC 9000, Section 13). 
+
+*(Note: The provided text does not explicitly detail TCP's mechanism for comparison, but outlines QUIC's behavior.)*","QUIC avoids head-of-line blocking across multiple streams because stream multiplexing is achieved by interleaving `STREAM` frames from multiple streams into one or more QUIC packets (RFC 9000, Section 13). 
+
+When a packet loss occurs, only the streams that have data included in that specific lost packet are blocked waiting for a retransmission to be received (RFC 9000, Section 13). Meanwhile, other streams are able to continue making progress without being blocked by the lost packet (RFC 9000, Section 13)."
+oos_01,out_of_scope,True,How is the 20-bit MPLS label stack entry formatted in RFC 3032?,True,True,0,0,2,0.9736,13.9073,The provided context does not contain information about RFC 3032 or the MPLS label stack entry format.,"I cannot answer this question with verified citations because the indexed IETF RFC corpus (RFC 2328 OSPFv2, RFC 4271 BGP-4, RFC 8200 IPv6, RFC 9293 TCP, RFC 9000 QUIC, RFC 8446 TLS 1.3, RFC 791 IPv4, and RFC 2131 DHCP) does not contain sufficient authoritative specification details for this topic."
+single_02,single_protocol,False,What are the five OSPF packet types and their numerical type codes in OSPFv2?,False,False,5,5,0,1.1881,13.7743,"The five OSPF packet types and their numerical type codes in OSPFv2 are:
+
+* **1** – Hello (RFC 2328, Section A.3.1)
+* **2** – Database Description (RFC 2328, Section A.3.1)
+* **3** – Link State Request (RFC 2328, Section A.3.1)
+* **4** – Link State Update (RFC 2328, Section A.3.1)
+* **5** – Link State Acknowledgment (RFC 2328, Section A.3.1)","There are five distinct OSPF packet types in OSPFv2, along with their numerical type codes (RFC 2328, Section A.3, Section A.3.1):
+
+* **1**: Hello (RFC 2328, Section A.3.1)
+* **2**: Database Description (RFC 2328, Section A.3.1)
+* **3**: Link State Request (RFC 2328, Section A.3.1)
+* **4**: Link State Update (RFC 2328, Section A.3.1)
+* **5**: Link State Acknowledgment (RFC 2328, Section A.3.1)"
+multi_02,multi_protocol,False,How does packet fragmentation differ between IPv4 and IPv6?,False,False,4,6,0,21.553,5.9541,"Based on the provided RFCs, packet fragmentation differs between IPv4 and IPv6 in the following key ways:
+
+* **Who performs fragmentation:** In IPv4, fragmentation can be performed by both source nodes and routers along a packet's delivery path (e.g., gateways) (RFC 791, Section 2.3). In IPv6, fragmentation is performed **only by source nodes**, never by routers along a packet's delivery path (RFC 8200, Section 4.5).
+* **""Don't Fragment"" marking:** IPv4 datagrams can be marked with a ""don't fragment"" instruction, which causes them to be discarded if they cannot reach their destination without being fragmented (RFC 791, Section 2.3). IPv6 handles packets larger than the path MTU by having the source node use the Fragment header to divide the packet into fragments (RFC 8200, Section 4.5).","Packet fragmentation differs between IPv4 and IPv6 in several key ways based on the specifications:
+
+* **Who Performs Fragmentation:** In IPv4, packet fragmentation can be performed by both originating hosts and routers along a packet's delivery path (gateways) (RFC 791, Section 2.3; RFC 791, Section 3.2). In contrast, IPv6 fragmentation is performed *only* by source nodes, not by routers along a packet's delivery path (RFC 8200, Section 4.5).
+* **Header Structure and Identification:** 
+  * In IPv4, fragmentation fields (such as the Identification, Fragment Offset, and More Fragments flag) are integrated directly into the fixed base internet header (RFC 791, Section 3.2). 
+  * In IPv6, fragmentation is handled using a separate extension header called the Fragment Header (identified by a Next Header value of 44), which includes a 32-bit Identification field, a 13-bit Fragment Offset field (in 8-octet units), 2 reserved bits, and an M (more fragments) flag (RFC 8200, Section 4.5).
+* **Path MTU and Minimum Link Requirements:** 
+  * IPv4 requires every destination to be able to receive a datagram of at least 576 octets either in one piece or in fragments (RFC 791, Section 3.2), and datagrams can include a ""Don't Fragment"" (DF) flag to prohibit internet fragmentation (RFC 791, Section 2.3; RFC 791, Section 3.2).
+  * IPv6 requires every link in the Internet to have an MTU of 1280 octets or greater (known as the IPv6 minimum link MTU), and nodes are strongly recommended to implement Path MTU Discovery (RFC 8200, Section 5). The use of IPv6 fragmentation is discouraged when applications can adjust packets to fit the measured path MTU down to 1280 octets (RFC 8200, Section 5).
+* **Overlapping Fragments and Error Handling:** IPv6 explicitly requires that nodes must not create overlapping fragments, and if any constituent fragment of a reassembled IPv6 datagram is determined to be an overlapping fragment, the entire datagram and its fragments must be silently discarded without sending an ICMP error message (RFC 8200, Section Appendix B). Furthermore, IPv6 mandates that all headers through the first Upper-Layer header must be included in the first fragment (RFC 8200, Section 4.5; RFC 8200, Section Appendix B)."
+oos_02,out_of_scope,True,How does QPACK header compression work in HTTP/3 (RFC 9204)?,True,True,0,0,2,0.9966,26.2375,"Based on the provided context, there is no mention of QPACK header compression or RFC 9204. The retrieved excerpts cover QUIC (RFC 9000), but do not contain information regarding HTTP/3 or QPACK.","I cannot answer this question with verified citations because the indexed IETF RFC corpus (RFC 2328 OSPFv2, RFC 4271 BGP-4, RFC 8200 IPv6, RFC 9293 TCP, RFC 9000 QUIC, RFC 8446 TLS 1.3, RFC 791 IPv4, and RFC 2131 DHCP) does not contain sufficient authoritative specification details for this topic."
