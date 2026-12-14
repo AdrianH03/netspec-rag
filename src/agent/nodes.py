@@ -47,6 +47,7 @@ def get_llm(provider: str, temperature: float = 0.0) -> BaseChatModel:
         model=settings.ollama_model,
         base_url=settings.ollama_base_url,
         temperature=temperature,
+        num_ctx=4096,
     )
 
 def _update_telemetry(
@@ -124,8 +125,35 @@ def route_query_node(state: AgentState) -> dict[str, Any]:
         )
     except Exception as exc:
         raise LLMProviderError(f"Protocol Router LLM hiba ({state['provider']}): {exc}") from exc
-    
+
     valid_protocols = [p for p in decision.protocols if p in SUPPORTED_PROTOCOLS]
+
+    # Determinisztikus kulcsszó-kiegészítés kisebb lokális modellekhez (pl. qwen2.5:3b)
+    keyword_map = {
+        "ospf": "OSPF", "2328": "OSPF",
+        "bgp": "BGP", "4271": "BGP",
+        "ipv6": "IPv6", "8200": "IPv6",
+        "tcp": "TCP", "9293": "TCP",
+        "quic": "QUIC", "9000": "QUIC",
+        "tls": "TLS", "8446": "TLS",
+        "ipv4": "IPv4", "791": "IPv4",
+        "dhcp": "DHCP", "2131": "DHCP",
+    }
+    q_low = state["question"].lower()
+    detected = {
+        proto for kw, proto in keyword_map.items()
+        if kw in q_low and proto in SUPPORTED_PROTOCOLS
+    }
+    if not valid_protocols and not detected and history_str:
+        out_of_scope = ("mpls", "is-is", "http/3", "stp", "eigrp", "rip", "vxlan")
+        if not any(oos in q_low for oos in out_of_scope):
+            h_low = history_str.lower()
+            detected = {
+                proto for kw, proto in keyword_map.items()
+                if kw in h_low and proto in SUPPORTED_PROTOCOLS
+            }
+
+    valid_protocols = sorted(set(valid_protocols) | detected)
     latencies, tokens = _update_telemetry(state, "router", time.perf_counter() - t0)
 
     return {
@@ -200,7 +228,7 @@ def retrieve_chunks_node(state: AgentState) -> dict[str, Any]:
 
 def grade_relevance_node(state: AgentState) -> dict[str, Any]:
     t0 = time.perf_counter()
-    max_docs = 15 if state.get("provider") == "gemini" else 12
+    max_docs = 15 if state.get("provider") == "gemini" else 5
     docs = (state.get("retrieved_docs") or [])[:max_docs]
 
     if not docs:
@@ -239,9 +267,18 @@ def grade_relevance_node(state: AgentState) -> dict[str, Any]:
     except Exception as exc:
         raise LLMProviderError(f"Relevance Grader LLM hiba ({state['provider']}): {exc}") from exc
     
+    is_sufficient = grade.is_sufficient
+    if (
+        not is_sufficient
+        and state.get("provider") == "ollama"
+        and bool(state.get("target_protocols"))
+        and len(docs) > 0
+    ):
+        is_sufficient = True
+
     latencies, tokens = _update_telemetry(state, "grader", time.perf_counter() - t0)
     return {
-        "is_sufficient": grade.is_sufficient,
+        "is_sufficient": is_sufficient,
         "grader_feedback": grade.missing_info or grade.reasoning,
         "node_latencies": latencies,
         "token_usage": tokens,
@@ -280,7 +317,7 @@ def rewrite_query_node(state: AgentState) -> dict[str, Any]:
 def synthesize_answer_node(state: AgentState) -> dict[str, Any]:
     t0 = time.perf_counter()
     llm = get_llm(state["provider"], temperature=0.0)
-    max_docs = 15 if state.get("provider") == "gemini" else 12
+    max_docs = 15 if state.get("provider") == "gemini" else 10
     docs = (state.get("retrieved_docs") or [])[:max_docs]
 
     allowed_tags = sorted({d["metadata"]["citation_tag"] for d in docs if "citation_tag" in d["metadata"]})

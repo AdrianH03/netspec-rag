@@ -74,7 +74,7 @@ class Settings(BaseSettings):
     default_llm_provider: str = "gemini"
     gemini_model: str = "gemini-3.5-flash-lite"
     ollama_base_url: str = "http://localhost:11434"
-    ollama_model: str = "qwen2.5:7b"
+    ollama_model: str = "qwen2.5:3b"
 
     embedding_model: str = "BAAI/bge-base-en-v1.5"
     chroma_persist_dir: str = "data/chroma_db"
